@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hardened-workload
+  labels:
+    app: hardened-app
+spec:
+  restartPolicy: Never
+  containers:
+  - name: test-app
+    image: registry.k8s.io/e2e-test-images/busybox:1.37.0-2
+    command:
+    - sh
+    - -c
+    - touch /tmp/file && if chmod 600 /tmp/file; then echo allowed; else echo denied; fi
+    securityContext:
+      seccompProfile:
+        type: OCI
+        oci:
+          ref: registry.example.com/security/profiles/hardened-app@sha256:9b9d6cb98e5c58448c341628db6b20e7c4866abc53fbd5e1f5a938739b26fbe6
